@@ -2,3 +2,4 @@
 /* Nova compatibility for pages with the shared feature banner. */
 .ws-feature{background:linear-gradient(110deg,#1a2040,#241b43);border-color:#3d376b;color:#e9e6ff}.ws-feature h2{color:#ece9ff}.ws-feature p{color:#afbadb}.ws-feature a{background:#40376e}
 .ws-feature{background:linear-gradient(110deg,#252625,#342820);border-color:#5d4a3e;color:#f2eae2}.ws-feature h2{color:#f3eee9}.ws-feature p{color:#c6beb6}.ws-feature a{background:#e3a073!important;color:#23160c!important;border-color:#d69160}
+.ws-feature{background:#feefb8;border-color:#d4c596;color:#432f2e}.ws-feature h2,.ws-feature p{color:#432f2e}.ws-feature a{background:#432f2e!important;color:#feefb8!important;border-color:#432f2e}
