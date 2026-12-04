@@ -1,3 +1,16 @@
+/* Portfolio usage events: only trusted actions and affirmative consent; no inputs or result values. */
+const portfolioEvent = (() => {
+  const sent = new Set();
+  return (name) => {
+    try {
+      if (!['calculator_used','result_generated','download_requested','comparison_completed','file_processed'].includes(name) || sent.has(name) || location.hostname !== 'softwarecompare-fvm.pages.dev' || navigator.globalPrivacyControl === true  || !Array.isArray(window.dataLayer)) return;
+      const fc = window.googlefc, statuses = fc?.ConsentModePurposeStatusEnum;
+      if (!statuses || typeof statuses.CONSENT_MODE_PURPOSE_STATUS_GRANTED !== 'number' || fc.getGoogleConsentModeValues?.()?.analyticsStoragePurposeConsentStatus !== statuses.CONSENT_MODE_PURPOSE_STATUS_GRANTED) return;
+      if (!window.google_tag_manager?.['GTM-K2ZHS7DB']) return;
+      window.dataLayer.push({event:name}); sent.add(name);
+    } catch (_) { /* Measurement must never interrupt a tool. */ }
+  };
+})();
 
 /* Shared Google Tag Manager: load only on the production domain after affirmative analytics consent. */
 (function () {
@@ -131,7 +144,7 @@ function annual(){let input=$('teamSeats');if(input.validity.valid&&input.value!
 $('teamSeats').oninput=annual;document.querySelectorAll('[data-plan]').forEach(el=>{el.onchange=()=>{selectedPlans[el.dataset.plan]=el.value;annual()}});annual();
 function table(){let body='';for(const [label,keys] of [[8,gen],[9,specific()]]){let rows='';for(const k of keys){let values=ps.map(p=>fact(p,k)||'');if(values.some(v=>!v)||(differencesOnly&&new Set(values).size<2))continue;rows+='<tr><th scope="row">'+t[k]+'</th>'+values.map(v=>'<td class="'+(v?'':'none')+'">'+esc(v||missing(k))+'</td>').join('')+'</tr>'}if(rows)body+='<tr class="group"><th colspan="'+(1+ps.length)+'">'+t[label]+'</th></tr>'+rows}const keys=[...gen,...specific()];$('matrix').innerHTML='<table><thead><tr><th scope="col">'+t[6]+'</th>'+ps.map(p=>'<th scope="col"><a href="'+link('products/'+p.slug)+'">'+esc(p.name)+'</a></th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'}
 $('diff').checked=differencesOnly;$('diff').onchange=e=>{differencesOnly=e.target.checked;table()};table();
-$('csv').onclick=()=>{const safe=v=>{let text=String(v??'');if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'};const rows=[[t[6],...ps.map(p=>p.name)],...[...gen,...specific()].filter(k=>ps.every(p=>fact(p,k))).map(k=>[t[k],...ps.map(p=>fact(p,k))]),[t[10],...ps.map(p=>p.source)],[t[45],...ps.map(p=>p.reviewed)]];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='softwarecompare.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('csv').onclick=()=>{const safe=v=>{let text=String(v??'');if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'};const rows=[[t[6],...ps.map(p=>p.name)],...[...gen,...specific()].filter(k=>ps.every(p=>fact(p,k))).map(k=>[t[k],...ps.map(p=>fact(p,k))]),[t[10],...ps.map(p=>p.source)],[t[45],...ps.map(p=>p.reviewed)]];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='softwarecompare.csv';a.click();portfolioEvent('download_requested');setTimeout(()=>URL.revokeObjectURL(u),1000)};
 }
 function costs(){
 let p=ids[costId]||all[0];costId=p.slug;
@@ -153,14 +166,14 @@ function productCard(p,seats,cur='USD'){
 let plan=cheapestPlan(p,seats,cur), paid=p.plans.filter(a=>a.value>0).sort((a,b)=>a.currency===b.currency?(a.value/(a.annual?12:1)-b.value/(b.annual?12:1)):0)[0];
 return '<article class="discovery-card"><div class="product-name">'+symbol(p)+'<div><b>'+esc(p.name)+'</b><small>'+catTitle(p.cat)+'</small></div></div>'+ (evidence(p)?evidenceText(p):'<p class="product-description">'+esc(tr(p.facts[51]||p.facts[53]||''))+'</p>')+'<div class="card-meta">'+(plan?'<span class="doc-tag">'+esc(planName(plan))+' · '+money(plan.year,plan.currency)+' / '+t[25]+'</span>':'')+(paid&&seats===1?'<span class="doc-tag">'+ui[13]+': '+esc(planText(paid))+'</span>':'')+'</div><div class="discovery-actions"><a href="'+link('products/'+p.slug)+'">'+locale[15]+' ↗</a><button class="quiet" data-add="'+p.slug+'" '+(picked.includes(p.slug)||picked.length>=4?'disabled':'')+'>'+(picked.includes(p.slug)?'✓ '+locale[13]:'+ '+locale[12])+'</button></div></article>'
 }
-function bindCards(){if($('compareNow'))$('compareNow').onclick=()=>{active=3;render()};document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(picked.length<4&&!picked.includes(b.dataset.add)){picked.push(b.dataset.add);choices();render()}})}
+function bindCards(){if($('compareNow'))$('compareNow').onclick=(event)=>{active=3;render();if(event.isTrusted&&picked.length>=2)portfolioEvent('comparison_completed')};document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(picked.length<4&&!picked.includes(b.dataset.add)){picked.push(b.dataset.add);choices();render()}})}
 let matchCurrency='USD';
 function recommend(){
 $('panel').innerHTML='<div class="panel-title"><div><small class="eyebrow">✦ '+locale[1]+'</small><h2>'+ui[7]+'</h2></div><button id="compareNow" class="quiet">'+locale[18]+' →</button></div><p class="muted">'+ui[8]+'</p><div class="match-form"><div class="match-fields"><label class="field">'+locale[4]+'<input id="matchSeats" type="number" min="1" max="100000" step="1" value="'+matchSeats+'"></label><label class="field">'+ui[9]+'<select id="matchCurrency">'+['USD','EUR','GBP'].map(c=>opt(c,c,c===matchCurrency)).join('')+'</select></label><label class="field">'+locale[5].replace(' (USD)','')+'<input id="matchBudget" type="number" min="0" step=".01" value="'+esc(matchBudget)+'" placeholder="—"></label></div><button id="runMatch" class="cta">'+locale[7]+' →</button></div><div id="matchResults" aria-live="polite"></div>';
-function results(){let seats=$('matchSeats'),budget=$('matchBudget');if(!seats.validity.valid||!seats.value||!budget.validity.valid){$('matchResults').innerHTML='<p class="muted">'+t[19]+'</p>';return}
+function results(event){let seats=$('matchSeats'),budget=$('matchBudget');if(!seats.validity.valid||!seats.value||!budget.validity.valid){$('matchResults').innerHTML='<p class="muted">'+t[19]+'</p>';return}
 matchSeats=+seats.value;matchBudget=budget.value;matchCurrency=$('matchCurrency').value;
 let rows=all.filter(p=>p.cat===cat).map(p=>({p,plan:cheapestPlan(p,matchSeats,matchCurrency)})).filter(x=>matchBudget===''||x.plan&&x.plan.year<=+matchBudget).sort((a,b)=>(a.plan?.year??Infinity)-(b.plan?.year??Infinity));
-$('matchResults').innerHTML='<div class="match-heading"><h3>'+catTitle(cat)+' · '+rows.length+' '+t[7]+'</h3><p class="muted">'+ui[8]+'</p></div><div class="discovery-grid">'+rows.map(x=>productCard(x.p,matchSeats,matchCurrency)).join('')+'</div>'+(rows.length?'':'<div class="empty-state">'+ui[11]+'</div>');bindCards()}
+$('matchResults').innerHTML='<div class="match-heading"><h3>'+catTitle(cat)+' · '+rows.length+' '+t[7]+'</h3><p class="muted">'+ui[8]+'</p></div><div class="discovery-grid">'+rows.map(x=>productCard(x.p,matchSeats,matchCurrency)).join('')+'</div>'+(rows.length?'':'<div class="empty-state">'+ui[11]+'</div>');bindCards();if(event?.isTrusted)portfolioEvent('comparison_completed')}
 $('runMatch').onclick=results;results();
 }
 function render(){tabs.forEach(k=>{$('tab'+k).classList.toggle('active',k===active);$('tab'+k).setAttribute('aria-pressed',String(k===active))});const ps=picked.map(s=>ids[s]);if(active===3)compare(ps);else if(active===143)catalog();else if(active===144)recommend();else costs()}
