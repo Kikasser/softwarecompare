@@ -84,5 +84,26 @@ fetch('/catalog.json').then(r=>r.json()).then(async data=>{
  if(es){const t=await fetch('/i18n-facts.json').then(r=>r.json());for(const p of db.products){for(let k in p.facts)p.facts[k]=t.values[p.facts[k]]?.[0]||p.facts[k];for(let a of p.plans)a.name=t.plans[a.name]?.[0]||a.name}}
  names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{index=i;history.replaceState(null,'','#'+keys[i]);setup();by('panel').scrollIntoView()};by('tools').append(b)});
  for(let b of document.querySelectorAll('[data-action]'))b.onclick=()=>{try{report(b.dataset.action)}catch{msg.textContent=l('Browser storage or export unavailable.','No se puede guardar o exportar.')}};
- setup();by('panel').hidden=false
+ setup();by('panel').hidden=false;
+ try{
+ const get=k=>JSON.parse(localStorage.getItem(k)||'[]');
+ const show=()=>{
+  by('track').setAttribute('aria-pressed',localStorage.getItem('sc-optin')==='yes');
+  const box=by('bookmarks');box.replaceChildren();
+  for(const [key,title] of [['sc-stars',l('Favorites','Favoritos')],['sc-visits',l('Recently viewed','Vistos recientemente')]]){
+   const group=get(key).map(id=>db.products.find(p=>p.slug===id)).filter(Boolean);
+   if(!group.length)continue;
+   const h=document.createElement('h3');h.textContent=title;box.append(h);
+   for(const p of group){const a=document.createElement('a');a.textContent=p.name+' ↗';a.href=base+'products/'+p.slug+'/';box.append(a,document.createTextNode('  '))}
+   if(key==='sc-stars')for(const c of db.cats){const picks=group.filter(p=>p.cat===c).slice(0,4);if(picks.length<2)continue;
+    const link=document.createElement('a');link.textContent=l('Compare ','Comparar ')+picks.map(p=>p.name).join(' + ');link.href=base+c+'/?products='+picks.map(p=>p.slug).join(',');box.append(document.createElement('br'),link)}
+  }
+ };
+ db.products.forEach(p=>by('choice').add(new Option(p.name,p.slug)));
+ by('favorite').onclick=()=>{localStorage.setItem('sc-stars',JSON.stringify([...new Set([...get('sc-stars'),by('choice').value])]));show()};
+ by('track').onclick=()=>{if(localStorage.getItem('sc-optin')==='yes'){localStorage.removeItem('sc-optin');localStorage.removeItem('sc-visits')}else localStorage.setItem('sc-optin','yes');show()};
+ by('clear').onclick=()=>{for(const k of ['sc-stars','sc-visits','sc-optin'])localStorage.removeItem(k);show()};
+ show();by('shelf').hidden=false
+ }catch{}
+ if(['shelf','study','billing','method'].includes(location.hash.slice(1)))by(location.hash.slice(1)).scrollIntoView()
 }).catch(()=>{by('tools').textContent=l('Catalog unavailable. Formulas and test data are below.','Catálogo no disponible. Consulta las fórmulas y los datos más abajo.')})

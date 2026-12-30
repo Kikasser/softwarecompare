@@ -1,0 +1,24 @@
+Product,Plan,Monthly USD,Annual USD,6 months minus annual,9 months minus annual,12 months minus annual,First cheaper month,Catalog date,Vendor source
+ChatGPT,Business Standard,25,240,-90,-15,60,10,2026-12-20,https://chatgpt.com/pricing/
+ChatGPT,Business Premium,125,1200,-450,-75,300,10,2026-12-20,https://chatgpt.com/pricing/
+Claude,Pro,20,200,-80,-20,40,11,2026-12-20,https://claude.com/pricing
+Claude,Team standard,25,240,-90,-15,60,10,2026-12-20,https://claude.com/pricing
+Claude,Team premium,125,1200,-450,-75,300,10,2026-12-20,https://claude.com/pricing
+Perplexity,Pro,20,200,-80,-20,40,11,2026-11-26,https://www.perplexity.ai/pro
+Grok,Plus (X subscription),8,80,-32,-8,16,11,2026-12-20,https://x.ai/pricing
+Grok,Premium (X subscription),30,300,-120,-30,60,11,2026-12-20,https://x.ai/pricing
+Grok,Super (X subscription),100,1000,-400,-100,200,11,2026-12-20,https://x.ai/pricing
+Grok,Ultra (X subscription),200,2000,-800,-200,400,11,2026-12-20,https://x.ai/pricing
+Pipedream,Startup,150,1188,-288,162,612,8,2026-11-26,https://pipedream.com/pricing
+Albato,Pro (1k transactions),22,180,-48,18,84,9,2026-11-26,https://albato.com/pricing
+Asana,Starter,13.49,131.88,-50.94,-10.47,30.00,10,2026-11-26,https://asana.com/pricing
+Asana,Advanced,30.49,299.88,-116.94,-25.47,66.00,10,2026-11-26,https://asana.com/pricing
+Trello,Standard,6,60,-24,-6,12,11,2026-12-03,https://trello.com/pricing
+Copper,Basic,29,276,-102,-15,72,10,2026-11-26,https://www.copper.com/pricing
+Close,Essentials,49,420,-126,21,168,9,2026-11-26,https://www.close.com/pricing
+Bigin,Express,9,84,-30,-3,24,10,2026-11-26,https://www.bigin.com/pricing.html
+Todoist,Pro,7,60,-18,3,24,9,2026-11-26,https://www.todoist.com/pricing/
+Todoist,Business,10,96,-36,-6,24,10,2026-11-26,https://www.todoist.com/pricing/
+Any.do,Premium,7.99,59.88,-11.94,12.03,36.00,8,2026-11-26,https://www.any.do/pricing
+Any.do,Teams,7.99,59.88,-11.94,12.03,36.00,8,2026-11-26,https://www.any.do/pricing
+Obsidian,Sync,5,48,-18,-3,12,10,2026-11-26,https://obsidian.md/pricing
