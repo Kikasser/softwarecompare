@@ -1,0 +1,9 @@
+id,invoice,kind,amount_eur,status
+01,A10,invoice,420,paid
+02,A11,invoice,350,open
+03,A10,invoice,420,paid
+04,A12,invoice,260,paid
+05,C01,credit,-40,paid
+06,A13,invoice,180,void
+07,A14,invoice,90,open
+08,A15,invoice,120,paid
